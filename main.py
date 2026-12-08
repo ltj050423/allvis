@@ -1,6 +1,8 @@
 # stream_server.py
 from flask import Flask, Response, request, render_template, session, redirect, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
+is_picamera2_available = bool
+is_serial_available = bool
 try:
     from picamera2 import Picamera2 #only imports on raspberry pi.
 except:
