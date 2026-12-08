@@ -4,18 +4,22 @@ from werkzeug.security import generate_password_hash, check_password_hash
 try:
     from picamera2 import Picamera2 #only imports on raspberry pi.
 except:
-    print("picamera2 is not importable. it could be a 'not raspberry pi' or 'did not installed package' problem.")
+    is_picamera2_available = False
+try:
+    import serial
+except:
+    is_serial_available = False
 import io
 import time
 import threading
 import cv2
-try:
-    import serial
-except:
-    print("importing serial library failed due to probably os difference.")
 import subprocess
 import os
 from dotenv import load_dotenv
+from pathlib import Path
+
+Env_Path = Path(__file__).parent / ".env"
+load_dotenv(Env_Path)
 
 app = Flask(__name__) #create flask object.
 app.secret_key = os.environ
@@ -68,16 +72,13 @@ def generate_frames(): #capture frame with camera and converts to jpg.
     while True:
         with lock:
             frame = picam2.capture_array() #picam에서 캡쳐.
-
-        frame = cv2.rotate(frame, cv2.ROTATE_90_COUNTERCLOCKWISE)
-        frame = cv2.rotate(frame, cv2.ROTATE_90_COUNTERCLOCKWISE)
         
         current_time = time.strftime("%H:%M:%S")
-        cv2.putText(frame, f"{current_time}", (5, 40), cv2.FONT_HERSHEY_PLAIN, 2 ,(255,255,255), 2)
+        cv2.putText(frame, f"{current_time}", (5, 40), cv2.FONT_HERSHEY_PLAIN, 3 ,(255,255,255), 2)
 
         current_hardware_temp = subprocess.run(["vcgencmd", "measure_temp"], capture_output=True, text=True)
         current_hardware_temp = current_hardware_temp.stdout
-        cv2.putText(frame, f"{current_hardware_temp}",(5, 100), cv2.FONT_HERSHEY_PLAIN, 2 ,(255,255,255), 2)
+        cv2.putText(frame, f"{current_hardware_temp}",(5, 100), cv2.FONT_HERSHEY_PLAIN, 3 ,(255,255,255), 2)
 
         # JPEG 인코딩
         ret, jpeg = cv2.imencode('.jpg', frame)
@@ -109,7 +110,11 @@ def pan_control(direction):
     else:
         return "unknown command", 400
 
-if __name__ == '__main__':  
+if __name__ == '__main__':
+    if is_picamera2_available == False:
+        print("library picamera2 not available.")
+    if is_serial_available == False:
+        print("library serial not available.")
     print("http://100.103.234.97:8083") #need to change to dynamic link later
     app.run(host='0.0.0.0', port=8083, threaded=True)
 
