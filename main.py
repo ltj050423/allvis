@@ -19,7 +19,7 @@ from dotenv import load_dotenv
 from pathlib import Path
 
 Env_Path = Path(__file__).parent / ".env"
-load_dotenv(Env_Path)
+load_dotenv(Env_Path)   
 
 app = Flask(__name__) #create flask object.
 app.secret_key = os.environ
