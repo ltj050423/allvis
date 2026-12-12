@@ -1,8 +1,7 @@
 # stream_server.py
 from flask import Flask, Response, request, render_template, session, redirect, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
-is_picamera2_available = bool
-is_serial_available = bool
+from functools import wraps
 try:
     from picamera2 import Picamera2 #only imports on raspberry pi.
 except:
@@ -21,10 +20,12 @@ from dotenv import load_dotenv
 from pathlib import Path
 
 Env_Path = Path(__file__).parent / ".env"
-load_dotenv(Env_Path)   
+load_dotenv(Env_Path)  
 
 app = Flask(__name__) #create flask object.
-app.secret_key = os.environ
+app.secret_key = os.environ["SECRET_KEY"]
+
+USERS = { os.environ["CAM_USER"]: os.environ["CAM_PASS_HASH"]}
 
 def read_temp():
     with open("/sys/class/thermal/thermal_zone0/temp") as f:
@@ -48,7 +49,7 @@ config = picam2.create_video_configuration(
     main={
         "size": (1536, 864),
           "format": "RGB888"
-        }) #currently fixed to specific resolution. need to fix later.
+        }) #currently fixed to specific resolution. needs to be fixed later.
 
 try:
     arduino = serial.Serial(
@@ -58,7 +59,7 @@ try:
     )
 
 except:
-    print("arduino is not responding. camera only.")
+    is_arduino_available = False
 
 try:    
     picam2.configure(config)#configure Picamera object.
