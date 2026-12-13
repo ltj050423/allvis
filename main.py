@@ -23,10 +23,11 @@ Env_Path = Path(__file__).parent / ".env"
 load_dotenv(Env_Path)  
 
 app = Flask(__name__) #create flask object.
+'''
 app.secret_key = os.environ["SECRET_KEY"]
 
 USERS = { os.environ["CAM_USER"]: os.environ["CAM_PASS_HASH"]}
-
+'''
 def read_temp():
     with open("/sys/class/thermal/thermal_zone0/temp") as f:
         return int(f.read()) / 1000 

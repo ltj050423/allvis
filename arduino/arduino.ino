@@ -3,8 +3,8 @@
 Servo pan;
 Servo tilt; 
 
-int pan_io = 5;
-int tilt_io = 7;
+const int pan_io = 5;
+const int tilt_io = 7;
 
 void setup() {
     pan.attach(pan_io);
