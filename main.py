@@ -2,6 +2,8 @@
 from flask import Flask, Response, request, render_template, session, redirect, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
+is_arduino_available = bool
+is_picamera2_available = bool
 try:
     from picamera2 import Picamera2 #only imports on raspberry pi.
 except:
